@@ -8,27 +8,7 @@ Feature: Check whether plugins are up to date
       | name                       | description                                                                    |
       | plugin-update              | Warns when there are plugin updates available.                                 |
 
-  Scenario: Plugins are up to date
-    Given a WP install
-    # Akismet requires a newer WordPress version, but we don't really need it here.
-    And I run `wp plugin uninstall akismet`
-    And I run `wp plugin update --all`
-
-    When I run `wp doctor check plugin-update`
-    Then STDOUT should be a table containing rows:
-      | name          | status  | message                                 |
-      | plugin-update | success | Plugins are up to date.                 |
-
-  Scenario: One plugin has an update available
-    Given a WP install
-    And I run `wp plugin install akismet --version=3.1.10 --force`
-
-    When I run `wp doctor check plugin-update`
-    Then STDOUT should be a table containing rows:
-      | name          | status  | message                                 |
-      | plugin-update | warning | 1 plugin has an update available.       |
-
-  Scenario Outline: Report updates blocked by PHP requirements
+  Scenario Outline: Report plugin update status
     Given a WP install
     And a wp-content/plugins/blocked.php file:
       """
@@ -50,10 +30,11 @@ Feature: Check whether plugins are up to date
       """
       <?php
       add_filter( 'pre_site_transient_update_plugins', function () {
-          $response = array(
-              'blocked.php' => (object) array( 'slug' => 'blocked', 'new_version' => '2.0', 'requires_php' => '99.0', 'package' => '' ),
-          );
-          if ( <mixed> ) {
+          $response = array();
+          if ( <blocked> ) {
+              $response['blocked.php'] = (object) array( 'slug' => 'blocked', 'new_version' => '2.0', 'requires_php' => '99.0', 'package' => '' );
+          }
+          if ( <ready> ) {
               $response['ready.php'] = (object) array( 'slug' => 'ready', 'new_version' => '2.0', 'package' => '' );
           }
           return (object) array( 'last_checked' => time(), 'response' => $response, 'no_update' => array(), 'translations' => array(), 'checked' => array() );
@@ -63,9 +44,11 @@ Feature: Check whether plugins are up to date
     When I run `wp doctor check plugin-update`
     Then STDOUT should be a table containing rows:
       | name          | status  | message |
-      | plugin-update | warning | <message> |
+      | plugin-update | <status> | <message> |
 
     Examples:
-      | mixed | message |
-      | false | Some plugin updates cannot be installed. Run `wp plugin list` to check their requirements. |
-      | true  | 1 plugin has an update available. Some plugin updates cannot be installed. Run `wp plugin list` to check their requirements. |
+      | blocked | ready | status | message |
+      | false | false | success | Plugins are up to date. |
+      | false | true | warning | 1 plugin has an update available. |
+      | true | false | warning | Some plugin updates cannot be installed. Run `wp plugin list` to check their requirements. |
+      | true | true | warning | 1 plugin has an update available. Some plugin updates cannot be installed. Run `wp plugin list` to check their requirements. |
