@@ -22,24 +22,33 @@ class Theme_Update extends Check {
 			$themes = array();
 		}
 		$update_count = 0;
+		$has_blocked_update = false;
 		foreach ( $themes as $theme ) {
 			if ( ! is_array( $theme ) || ! isset( $theme['update'] ) ) {
 				continue;
 			}
 			if ( 'available' === $theme['update'] ) {
 				++$update_count;
+			} elseif ( 'unavailable' === $theme['update'] ) {
+				$has_blocked_update = true;
 			}
 		}
 
 		if ( 1 === $update_count ) {
 			$this->set_status( 'warning' );
-			$this->set_message( '1 theme has an update available.' );
+			$message = '1 theme has an update available.';
 		} elseif ( $update_count ) {
 			$this->set_status( 'warning' );
-			$this->set_message( "{$update_count} themes have updates available." );
+			$message = "{$update_count} themes have updates available.";
 		} else {
 			$this->set_status( 'success' );
-			$this->set_message( 'Themes are up to date.' );
+			$message = 'Themes are up to date.';
 		}
+
+		if ( $has_blocked_update ) {
+			$this->set_status( 'warning' );
+			$message = ( $update_count ? $message . ' ' : '' ) . 'Some theme updates cannot be installed. Run `wp theme list` to check their requirements.';
+		}
+		$this->set_message( $message );
 	}
 }
