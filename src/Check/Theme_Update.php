@@ -21,7 +21,7 @@ class Theme_Update extends Check {
 		if ( ! is_array( $themes ) ) {
 			$themes = array();
 		}
-		$update_count = 0;
+		$update_count       = 0;
 		$has_blocked_update = false;
 		foreach ( $themes as $theme ) {
 			if ( ! is_array( $theme ) || ! isset( $theme['update'] ) ) {

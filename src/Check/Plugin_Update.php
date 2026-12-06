@@ -11,8 +11,8 @@ class Plugin_Update extends Plugin {
 	 * @return void
 	 */
 	public function run() {
-		$plugins      = self::get_plugins();
-		$update_count = 0;
+		$plugins            = self::get_plugins();
+		$update_count       = 0;
 		$has_blocked_update = false;
 		foreach ( $plugins as $plugin ) {
 			if ( ! isset( $plugin['update'] ) ) {
