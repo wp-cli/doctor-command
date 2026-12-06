@@ -35,7 +35,6 @@ Feature: Basic check usage
     And I run `wp plugin uninstall akismet`
     And I run `wp plugin activate --all`
     And I run `wp plugin update --all`
-    And I run `wp theme update --all`
     And I run `wp option update blog_public 0`
     And a wp-content/uploads/foo.php file:
       """
