@@ -32,6 +32,9 @@ class Plugin_Active_Count extends Plugin {
 		if ( $active > $threshold ) {
 			$this->set_status( 'warning' );
 			$this->set_message( "Number of active plugins ({$active}) exceeds threshold ({$threshold})." );
+		} elseif ( $active === $threshold ) {
+			$this->set_status( 'success' );
+			$this->set_message( "Number of active plugins ({$active}) equals threshold ({$threshold})." );
 		} else {
 			$this->set_status( 'success' );
 			$this->set_message( "Number of active plugins ({$active}) is less than threshold ({$threshold})." );

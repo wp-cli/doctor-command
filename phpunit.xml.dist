@@ -1,0 +1,7 @@
+<phpunit bootstrap="vendor/wp-cli/wp-cli-tests/tests/bootstrap.php">
+	<testsuites>
+		<testsuite name="doctor">
+			<directory prefix="Test" suffix=".php">tests/tests</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>
