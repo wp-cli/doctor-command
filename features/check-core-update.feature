@@ -32,17 +32,25 @@ Feature: Check whether WordPress is up to date
   @require-wp-6.0 @require-php-7.0
   Scenario: WordPress has a new minor version but no new major version
     Given a WP install
-    And I run `wp theme delete --all --force`
-    And I run `wp theme install twentytwelve --activate`
-
-    When I run `(curl -s https://api.wordpress.org/core/version-check/1.7/ | jq -r ".offers[0].new_bundled" | cut -d '.' -f 1,2)`
-    Then save STDOUT as {LATEST_WP_VERSION}
-
-    When I run `wp core download --version={LATEST_WP_VERSION} --force`
-    Then STDOUT should contain:
+    And a setup.php file:
       """
-      Success: WordPress downloaded.
+      <?php
+      global $wp_version;
+      $parts = explode( '.', $wp_version );
+      $next = sprintf( '%d.%d.%d', $parts[0], $parts[1], (int) ( $parts[2] ?? 0 ) + 1 );
+      $offer = (object) [
+          'version'  => $next,
+          'locale'   => get_locale(),
+          'response' => 'upgrade',
+          'packages' => (object) [ 'full' => 'https://example.org/wordpress.zip' ],
+      ];
+      set_site_transient( 'update_core', (object) [
+          'last_checked'    => time(),
+          'version_checked' => $wp_version,
+          'updates'         => [ $offer ],
+      ] );
       """
+    And I run `wp eval-file setup.php`
 
     When I try `wp doctor check core-update`
     Then STDOUT should be a table containing rows:
