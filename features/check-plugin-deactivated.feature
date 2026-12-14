@@ -66,3 +66,19 @@ Feature: Check whether a high percentage of plugins are deactivated
     Then STDOUT should be a table containing rows:
       | name               | status  | message                                          |
       | plugin-deactivated | success | Less than 40 percent of plugins are deactivated. |
+
+  Scenario: Report the exact threshold without a warning
+    Given a WP install
+    And a custom.yml file:
+      """
+      plugin-deactivated:
+        class: WP_CLI\Doctor\Check\Plugin_Deactivated
+        options:
+          threshold_percentage: 50
+      """
+    And I run `wp plugin activate hello`
+
+    When I run `wp doctor check plugin-deactivated --config=custom.yml`
+    Then STDOUT should be a table containing rows:
+      | name               | status  | message                                        |
+      | plugin-deactivated | success | Exactly 50 percent of plugins are deactivated. |

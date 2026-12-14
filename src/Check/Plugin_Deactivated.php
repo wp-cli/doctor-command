@@ -34,9 +34,13 @@ class Plugin_Deactivated extends Plugin {
 		}
 
 		$threshold = (int) $this->threshold_percentage;
-		if ( $inactive + $active > 0 && ( $inactive / ( $inactive + $active ) ) > ( $threshold / 100 ) ) {
+		$total     = $inactive + $active;
+		if ( $inactive * 100 > $threshold * $total ) {
 			$this->set_status( 'warning' );
 			$this->set_message( "Greater than {$threshold} percent of plugins are deactivated." );
+		} elseif ( $total > 0 && $inactive * 100 === $threshold * $total ) {
+			$this->set_status( 'success' );
+			$this->set_message( "Exactly {$threshold} percent of plugins are deactivated." );
 		} else {
 			$this->set_status( 'success' );
 			$this->set_message( "Less than {$threshold} percent of plugins are deactivated." );
