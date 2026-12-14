@@ -31,31 +31,24 @@ Feature: Check whether WordPress is up to date
 
   @require-wp-6.0 @require-php-7.0
   Scenario: WordPress has a new minor version but no new major version
-    Given a WP install
-    And a wp-content/mu-plugins/mock-core-update.php file:
+    Given a WP 6.9 install
+    And that HTTP requests to api.wordpress.org/core/version-check/ will respond with:
       """
-      <?php
-      delete_site_transient( 'update_core' );
-      add_filter( 'pre_http_request', function ( $response, $args, $url ) {
-          if ( ! preg_match( '#^https?://api\.wordpress\.org/core/version-check/#', $url ) ) {
-              return $response;
+      HTTP/1.1 200 OK
+      Content-Type: application/json
+
+      {
+        "offers": [
+          {
+            "response": "upgrade",
+            "version": "6.9.1",
+            "locale": "en_US",
+            "packages": { "full": "https://downloads.wordpress.org/release/wordpress-6.9.1.zip" }
           }
-
-          $parts = explode( '.', $GLOBALS['wp_version'] );
-          $next = sprintf( '%d.%d.%d', $parts[0], $parts[1], (int) ( $parts[2] ?? 0 ) + 1 );
-          $offer = [
-              'response' => 'upgrade',
-              'version'  => $next,
-              'locale'   => get_locale(),
-              'packages' => [ 'full' => 'https://example.org/wordpress.zip' ],
-          ];
-
-          return [
-              'response' => [ 'code' => 200, 'message' => 'OK' ],
-              'body'     => wp_json_encode( [ 'offers' => [ $offer ] ] ),
-          ];
-      }, 10, 3 );
+        ]
+      }
       """
+    And I run `wp eval 'delete_site_transient( "update_core" );'`
 
     When I try `wp doctor check core-update`
     Then STDOUT should be a table containing rows:
