@@ -61,10 +61,11 @@ Feature: Check multisite network site count
       <?php
       global $wpdb;
       $wpdb->insert( $wpdb->site, array( 'domain' => 'other.test', 'path' => '/' ) );
-      $result = wp_update_site( 2, array( 'network_id' => $wpdb->insert_id ) );
-      if ( is_wp_error( $result ) ) {
-          WP_CLI::error( $result->get_error_message() );
+      $updated = $wpdb->update( $wpdb->blogs, array( 'site_id' => $wpdb->insert_id ), array( 'blog_id' => 2 ) );
+      if ( 1 !== $updated ) {
+          WP_CLI::error( 'Could not move the second site to the other network.' );
       }
+      clean_blog_cache( 2 );
       """
     And I run `wp eval-file second-network.php`
 
