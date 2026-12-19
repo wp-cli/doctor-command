@@ -44,3 +44,19 @@ Feature: Check whether a high number of plugins are activated
     Then STDOUT should be a table containing rows:
       | name                | status  | message                                                   |
       | plugin-active-count | success | Number of active plugins (2) is less than threshold (80). |
+
+  Scenario: Report the exact threshold without a warning
+    Given a WP install
+    And a custom.yml file:
+      """
+      plugin-active-count:
+        class: WP_CLI\Doctor\Check\Plugin_Active_Count
+        options:
+          threshold_count: 1
+      """
+    And I run `wp plugin activate hello`
+
+    When I run `wp doctor check plugin-active-count --config=custom.yml`
+    Then STDOUT should be a table containing rows:
+      | name                | status  | message                                            |
+      | plugin-active-count | success | Number of active plugins (1) equals threshold (1). |
