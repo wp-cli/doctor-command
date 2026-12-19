@@ -44,3 +44,31 @@ Feature: Check multisite network site count
     Then STDOUT should be a table containing rows:
       | name               | status  | message                                         |
       | network-site-count | warning | Network has 1 sites; expected between 2 and 10. |
+
+  Scenario: Sites on another network do not count toward the maximum
+    Given a WP multisite installation
+    And a config.yml file:
+      """
+      network-site-count:
+        check: Network_Site_Count
+        options:
+          minimum: 1
+          maximum: 1
+      """
+    And I run `wp site create --slug=other`
+    And a second-network.php file:
+      """
+      <?php
+      global $wpdb;
+      $wpdb->insert( $wpdb->site, array( 'domain' => 'other.test', 'path' => '/' ) );
+      $result = wp_update_site( 2, array( 'network_id' => $wpdb->insert_id ) );
+      if ( is_wp_error( $result ) ) {
+          WP_CLI::error( $result->get_error_message() );
+      }
+      """
+    And I run `wp eval-file second-network.php`
+
+    When I run `wp doctor check network-site-count --config=config.yml`
+    Then STDOUT should be a table containing rows:
+      | name               | status  | message                                        |
+      | network-site-count | success | Network has 1 sites; expected between 1 and 1. |

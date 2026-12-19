@@ -47,7 +47,12 @@ class Network_Site_Count extends Check {
 			return;
 		}
 
-		$count = (int) get_sites( array( 'count' => true ) );
+		$count = (int) get_sites(
+			array(
+				'count'      => true,
+				'network_id' => get_current_network_id(),
+			)
+		);
 
 		if ( $count < $this->minimum || $count > $this->maximum ) {
 			$this->set_status( 'warning' );
