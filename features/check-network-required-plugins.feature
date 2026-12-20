@@ -66,6 +66,11 @@ Feature: Check required network plugins
       <?php
       /* Plugin Name: Zebra Target */
       """
+    And a wp-content/plugins/standalone.php file:
+      """
+      <?php
+      /* Plugin Name: Standalone */
+      """
     And a config.yml file:
       """
       network-required-plugins:
@@ -73,8 +78,9 @@ Feature: Check required network plugins
         options:
           plugins:
             - target
+            - standalone
       """
-    And I run `wp plugin activate target --network`
+    And I run `wp plugin activate target standalone --network`
 
     When I run `wp doctor check network-required-plugins --config=config.yml`
     Then STDOUT should contain:
