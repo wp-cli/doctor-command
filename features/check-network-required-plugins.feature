@@ -53,3 +53,37 @@ Feature: Check required network plugins
     Then STDOUT should be a table containing rows:
       | name                     | status  | message                                            |
       | network-required-plugins | success | All required plugins are network-activated.        |
+
+  Scenario: A plugin directory takes precedence over another plugin's filename
+    Given a WP multisite installation
+    And a wp-content/plugins/other/target.php file:
+      """
+      <?php
+      /* Plugin Name: Alpha Other */
+      """
+    And a wp-content/plugins/target/main.php file:
+      """
+      <?php
+      /* Plugin Name: Zebra Target */
+      """
+    And a wp-content/plugins/standalone.php file:
+      """
+      <?php
+      /* Plugin Name: Standalone */
+      """
+    And a config.yml file:
+      """
+      network-required-plugins:
+        check: Network_Required_Plugins
+        options:
+          plugins:
+            - target
+            - standalone
+      """
+    And I run `wp plugin activate target standalone --network`
+
+    When I run `wp doctor check network-required-plugins --config=config.yml`
+    Then STDOUT should contain:
+      """
+      All required plugins are network-activated.
+      """

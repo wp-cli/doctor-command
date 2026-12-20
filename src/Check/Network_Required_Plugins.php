@@ -100,7 +100,10 @@ class Network_Required_Plugins extends Check {
 			if ( '.' !== $directory_slug && $directory_slug === $plugin_slug ) {
 				return $plugin_file;
 			}
+		}
 
+		// A matching filename in another plugin must not shadow a directory slug.
+		foreach ( array_keys( $installed_plugins ) as $plugin_file ) {
 			$file_slug = basename( $plugin_file, '.php' );
 			if ( $file_slug === $plugin_slug ) {
 				return $plugin_file;
