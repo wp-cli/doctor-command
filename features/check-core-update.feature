@@ -29,7 +29,7 @@ Feature: Check whether WordPress is up to date
       | name          | status  | message                                   |
       | core-update   | success | WordPress is at the latest version.       |
 
-  @require-wp-6.0 @require-php-7.0
+  @require-wp-6.0
   Scenario: WordPress has a new minor version but no new major version
     Given a WP 6.9 install
     And that HTTP requests to api.wordpress.org/core/version-check/ will respond with:
