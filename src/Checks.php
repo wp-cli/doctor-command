@@ -59,7 +59,13 @@ class Checks {
 			}
 			$inherited = self::absolutize( $inherited, dirname( $file ) );
 			if ( isset( $check_data['_']['skipped_checks'] ) && is_array( $check_data['_']['skipped_checks'] ) ) {
-				self::get_instance()->skipped_checks[ $inherited ] = array_values( array_filter( $check_data['_']['skipped_checks'], 'is_string' ) );
+				$skipped = array();
+				foreach ( $check_data['_']['skipped_checks'] as $skipped_check ) {
+					if ( is_string( $skipped_check ) || is_int( $skipped_check ) ) {
+						$skipped[] = (string) $skipped_check;
+					}
+				}
+				self::get_instance()->skipped_checks[ $inherited ] = $skipped;
 			}
 			self::register_config( $inherited );
 		}
@@ -72,7 +78,10 @@ class Checks {
 				WP_CLI::error( "Check '{$check_name}' is missing 'class' or 'check'. Verify check registration." );
 			}
 
-			if ( ! empty( $check_args['require'] ) && is_string( $check_args['require'] ) ) {
+			if ( ! empty( $check_args['require'] ) ) {
+				if ( ! is_string( $check_args['require'] ) ) {
+					WP_CLI::error( "Check '{$check_name}' has an invalid 'require' value. Verify check registration." );
+				}
 				$required_file = self::absolutize( $check_args['require'], dirname( $file ) );
 				if ( ! file_exists( $required_file ) ) {
 					$required_file = basename( $required_file );
@@ -92,12 +101,12 @@ class Checks {
 			if ( ! class_exists( $class ) ) {
 				WP_CLI::error( "Class '{$class}' for check '{$check_name}' doesn't exist. Verify check registration." );
 			}
-			if ( $skipped_checks && in_array( $check_name, $skipped_checks, true ) ) {
+			if ( $skipped_checks && in_array( (string) $check_name, $skipped_checks, true ) ) {
 				continue;
 			}
 			$options = ! empty( $check_args['options'] ) && is_array( $check_args['options'] ) ? $check_args['options'] : array();
 			$obj     = new $class( $options );
-			self::add_check( $check_name, $obj );
+			self::add_check( (string) $check_name, $obj );
 		}
 	}
 
