@@ -68,6 +68,44 @@ Feature: Configure the Doctor
       Error: Check 'constant-custom' is missing 'class' or 'check'. Verify check registration.
       """
 
+  Scenario: Error when a check definition or its 'check' value is malformed
+    Given an empty directory
+    And a scalar-check.yml file:
+      """
+      invalid-check: not-a-mapping
+      """
+    And a non-string-check.yml file:
+      """
+      invalid-check:
+        check:
+          - Constant_Definition
+      """
+    And a non-string-require.yml file:
+      """
+      invalid-check:
+        check: Constant_Definition
+        require:
+          - some-file.php
+      """
+
+    When I try `wp doctor list --config=scalar-check.yml`
+    Then STDERR should be:
+      """
+      Error: Check 'invalid-check' is missing 'class' or 'check'. Verify check registration.
+      """
+
+    When I try `wp doctor list --config=non-string-check.yml`
+    Then STDERR should be:
+      """
+      Error: Check 'invalid-check' is missing 'class' or 'check'. Verify check registration.
+      """
+
+    When I try `wp doctor list --config=non-string-require.yml`
+    Then STDERR should be:
+      """
+      Error: Check 'invalid-check' has an invalid 'require' value. Verify check registration.
+      """
+
   Scenario: Error when a check has been provided an unsupported option
     Given an empty directory
     And a config.yml file:
@@ -157,6 +195,39 @@ Feature: Configure the Doctor
     Then STDOUT should not contain:
       """
       constant-savequeries-falsy
+      """
+
+    Given a numeric-parent.yml file:
+      """
+      123:
+        check: Constant_Definition
+        options:
+          constant: WP_DEBUG
+          falsy: true
+      """
+    And a numeric-unskipped.yml file:
+      """
+      _:
+        inherit: numeric-parent.yml
+      """
+    And a numeric-child.yml file:
+      """
+      _:
+        inherit: numeric-parent.yml
+        skipped_checks:
+          - 123
+      """
+
+    When I run `wp doctor list --format=count --config=numeric-unskipped.yml`
+    Then STDOUT should be:
+      """
+      1
+      """
+
+    When I run `wp doctor list --format=count --config=numeric-child.yml`
+    Then STDOUT should be:
+      """
+      0
       """
 
   # Minimum requirement for Akismet is WP 5.8.
