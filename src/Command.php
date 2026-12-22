@@ -186,7 +186,7 @@ class Command {
 					if ( ! $file instanceof \SplFileInfo ) {
 						continue;
 					}
-					foreach ( $file_checks as $name => $check ) {
+					foreach ( $file_checks as $check ) {
 						$options = $check->get_options();
 						if ( ! empty( $options['only_wp_content'] )
 						&& 0 !== stripos( \WP_CLI\Path::normalize( $file->getPath() ), \WP_CLI\Path::normalize( $wp_content_dir ) ) ) {
@@ -334,8 +334,8 @@ class Command {
 	 * @when before_wp_load
 	 * @subcommand list
 	 *
-	 * @param array<string>        $args       Command arguments.
-	 * @param array<string, bool|string> $assoc_args Command options.
+	 * @param array<string>                                           $args       Command arguments.
+	 * @param array{config?: string, fields?: string, format: string} $assoc_args Command options.
 	 * @return void
 	 */
 	public function list_( $args, $assoc_args ) {

@@ -42,8 +42,6 @@ class Plugin_Status extends Plugin {
 	 * @return void
 	 */
 	public function run() {
-		$plugins = self::get_plugins();
-
 		$current_status = 'uninstalled';
 		foreach ( self::get_plugins() as $plugin ) {
 			if ( ! isset( $plugin['name'] ) || ! isset( $plugin['status'] ) ) {
