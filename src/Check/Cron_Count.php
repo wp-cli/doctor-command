@@ -19,7 +19,7 @@ class Cron_Count extends Cron {
 	 */
 	public function run() {
 		$crons = self::get_crons();
-		if ( count( $crons ) >= $this->threshold_count ) {
+		if ( count( $crons ) > $this->threshold_count ) {
 			$this->set_status( 'error' );
 			$this->set_message( 'Total number of cron jobs exceeds expected threshold.' );
 		} else {
