@@ -18,8 +18,6 @@ class Plugin_Deactivated extends Plugin {
 	 * @return void
 	 */
 	public function run() {
-		$plugins = self::get_plugins();
-
 		$active   = 0;
 		$inactive = 0;
 		foreach ( self::get_plugins() as $plugin ) {

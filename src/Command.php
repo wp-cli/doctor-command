@@ -186,7 +186,7 @@ class Command {
 					if ( ! $file instanceof \SplFileInfo ) {
 						continue;
 					}
-					foreach ( $file_checks as $name => $check ) {
+					foreach ( $file_checks as $check ) {
 						$options = $check->get_options();
 						if ( ! empty( $options['only_wp_content'] )
 						&& 0 !== stripos( \WP_CLI\Path::normalize( $file->getPath() ), \WP_CLI\Path::normalize( $wp_content_dir ) ) ) {
@@ -334,8 +334,8 @@ class Command {
 	 * @when before_wp_load
 	 * @subcommand list
 	 *
-	 * @param array<string>        $args       Command arguments.
-	 * @param array<string, bool|string> $assoc_args Command options.
+	 * @param array<string>                                           $args       Command arguments.
+	 * @param array{config?: string, fields?: string, format: string} $assoc_args Command options.
 	 * @return void
 	 */
 	public function list_( $args, $assoc_args ) {
@@ -392,6 +392,7 @@ class Command {
 	 * @return void
 	 */
 	private function load_wordpress_with_template() {
+		/** @var \WP_Query $wp_query */
 		global $wp_query;
 
 		WP_CLI::add_wp_hook(
@@ -411,7 +412,7 @@ class Command {
 		wp();
 
 		$interpreted = array();
-		foreach ( $wp_query as $key => $value ) {
+		foreach ( get_object_vars( $wp_query ) as $key => $value ) {
 			if ( 0 === stripos( $key, 'is_' ) && $value ) {
 				$interpreted[] = $key;
 			}
@@ -424,6 +425,7 @@ class Command {
 		add_filter(
 			'template_include',
 			static function ( $template ) {
+				/** @var string $template */
 				$display_template = str_replace( dirname( get_template_directory() ) . '/', '', $template );
 				WP_CLI::debug( "Theme template: {$display_template}", 'doctor' );
 				return $template;
@@ -432,8 +434,15 @@ class Command {
 		);
 
 		// Template is normally loaded in global scope, so we need to replicate
-		foreach ( $GLOBALS as $key => $value ) {
-			global ${$key}; // phpcs:ignore PHPCompatibility.Variables.ForbiddenGlobalVariableVariable.NonBareVariableFound -- Syntax is updated to compatible with php 5 and 7.
+		foreach ( array_keys( $GLOBALS ) as $global_key ) {
+			if ( 'global_key' === $global_key ) {
+				continue;
+			}
+			global ${$global_key}; // phpcs:ignore PHPCompatibility.Variables.ForbiddenGlobalVariableVariable.NonBareVariableFound -- Syntax is updated to compatible with php 5 and 7.
+		}
+		unset( $global_key );
+		if ( array_key_exists( 'global_key', $GLOBALS ) ) {
+			global $global_key;
 		}
 
 		// Load the theme template.

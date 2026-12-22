@@ -118,7 +118,7 @@ abstract class Check {
 	/**
 	 * Get results of the check.
 	 *
-	 * @return array<string, string>
+	 * @return array{status: string, message: string}
 	 */
 	public function get_results() {
 		return array(
