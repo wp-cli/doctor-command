@@ -68,6 +68,31 @@ Feature: Configure the Doctor
       Error: Check 'constant-custom' is missing 'class' or 'check'. Verify check registration.
       """
 
+  Scenario: Error when a check definition or its 'check' value is malformed
+    Given an empty directory
+    And a scalar-check.yml file:
+      """
+      invalid-check: not-a-mapping
+      """
+    And a non-string-check.yml file:
+      """
+      invalid-check:
+        check:
+          - Constant_Definition
+      """
+
+    When I try `wp doctor list --config=scalar-check.yml`
+    Then STDERR should be:
+      """
+      Error: Check 'invalid-check' is missing 'class' or 'check'. Verify check registration.
+      """
+
+    When I try `wp doctor list --config=non-string-check.yml`
+    Then STDERR should be:
+      """
+      Error: Check 'invalid-check' is missing 'class' or 'check'. Verify check registration.
+      """
+
   Scenario: Error when a check has been provided an unsupported option
     Given an empty directory
     And a config.yml file:

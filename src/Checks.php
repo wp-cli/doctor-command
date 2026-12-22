@@ -52,14 +52,14 @@ class Checks {
 
 		$check_data = Spyc::YAMLLoad( $contents );
 
-		if ( ! empty( $check_data['_']['inherit'] ) ) {
+		if ( isset( $check_data['_'] ) && is_array( $check_data['_'] ) && ! empty( $check_data['_']['inherit'] ) && is_string( $check_data['_']['inherit'] ) ) {
 			$inherited = $check_data['_']['inherit'];
 			if ( 'default' === $inherited ) {
 				$inherited = dirname( __DIR__ ) . '/doctor.yml';
 			}
 			$inherited = self::absolutize( $inherited, dirname( $file ) );
-			if ( isset( $check_data['_']['skipped_checks'] ) ) {
-				self::get_instance()->skipped_checks[ $inherited ] = $check_data['_']['skipped_checks'];
+			if ( isset( $check_data['_']['skipped_checks'] ) && is_array( $check_data['_']['skipped_checks'] ) ) {
+				self::get_instance()->skipped_checks[ $inherited ] = array_values( array_filter( $check_data['_']['skipped_checks'], 'is_string' ) );
 			}
 			self::register_config( $inherited );
 		}
@@ -68,7 +68,11 @@ class Checks {
 
 		$skipped_checks = isset( self::get_instance()->skipped_checks[ $file ] ) ? self::get_instance()->skipped_checks[ $file ] : array();
 		foreach ( $check_data as $check_name => $check_args ) {
-			if ( ! empty( $check_args['require'] ) ) {
+			if ( ! is_array( $check_args ) ) {
+				WP_CLI::error( "Check '{$check_name}' is missing 'class' or 'check'. Verify check registration." );
+			}
+
+			if ( ! empty( $check_args['require'] ) && is_string( $check_args['require'] ) ) {
 				$required_file = self::absolutize( $check_args['require'], dirname( $file ) );
 				if ( ! file_exists( $required_file ) ) {
 					$required_file = basename( $required_file );
@@ -77,18 +81,21 @@ class Checks {
 				require_once $required_file;
 			}
 
-			if ( empty( $check_args['class'] ) && empty( $check_args['check'] ) ) {
+			if ( ! empty( $check_args['check'] ) && is_string( $check_args['check'] ) ) {
+				$class = 'WP_CLI\\Doctor\\Check\\' . $check_args['check'];
+			} elseif ( ! empty( $check_args['class'] ) && is_string( $check_args['class'] ) ) {
+				$class = $check_args['class'];
+			} else {
 				WP_CLI::error( "Check '{$check_name}' is missing 'class' or 'check'. Verify check registration." );
 			}
 
-			$class = ! empty( $check_args['check'] ) ? 'WP_CLI\\Doctor\\Check\\' . $check_args['check'] : $check_args['class'];
 			if ( ! class_exists( $class ) ) {
 				WP_CLI::error( "Class '{$class}' for check '{$check_name}' doesn't exist. Verify check registration." );
 			}
 			if ( $skipped_checks && in_array( $check_name, $skipped_checks, true ) ) {
 				continue;
 			}
-			$options = ! empty( $check_args['options'] ) ? $check_args['options'] : array();
+			$options = ! empty( $check_args['options'] ) && is_array( $check_args['options'] ) ? $check_args['options'] : array();
 			$obj     = new $class( $options );
 			self::add_check( $check_name, $obj );
 		}
