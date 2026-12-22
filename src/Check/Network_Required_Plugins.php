@@ -49,6 +49,7 @@ class Network_Required_Plugins extends Check {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 
+		/** @var array<string, array<string, mixed>> $installed_plugins */
 		$installed_plugins = get_plugins();
 
 		$missing            = array();

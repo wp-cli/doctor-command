@@ -392,6 +392,7 @@ class Command {
 	 * @return void
 	 */
 	private function load_wordpress_with_template() {
+		/** @var \WP_Query $wp_query */
 		global $wp_query;
 
 		WP_CLI::add_wp_hook(
@@ -411,7 +412,7 @@ class Command {
 		wp();
 
 		$interpreted = array();
-		foreach ( $wp_query as $key => $value ) {
+		foreach ( get_object_vars( $wp_query ) as $key => $value ) {
 			if ( 0 === stripos( $key, 'is_' ) && $value ) {
 				$interpreted[] = $key;
 			}
@@ -424,6 +425,7 @@ class Command {
 		add_filter(
 			'template_include',
 			static function ( $template ) {
+				/** @var string $template */
 				$display_template = str_replace( dirname( get_template_directory() ) . '/', '', $template );
 				WP_CLI::debug( "Theme template: {$display_template}", 'doctor' );
 				return $template;
