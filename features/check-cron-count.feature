@@ -35,3 +35,28 @@ Feature: Check total number of cron entries
       Error: 1 check reports 'error'.
       """
     And the return code should be 1
+
+  Scenario Outline: Check the cron job count at and just above the threshold
+    Given a wp-content/mu-plugins/cron-fixture.php file:
+      """
+      <?php
+      add_filter( 'pre_option_cron', function () {
+          $jobs = array();
+          for ( $i = 0; $i < <count>; $i++ ) {
+              $jobs[ 2000000000 + $i ]['doctor_example'][] = array( 'schedule' => false, 'args' => array( $i ) );
+          }
+          $jobs['version'] = 2;
+          return $jobs;
+      } );
+      """
+
+    When I try `wp doctor check cron-count --fields=name,status`
+    Then STDOUT should be a table containing rows:
+      | name       | status   |
+      | cron-count | <status> |
+    And the return code should be <code>
+
+    Examples:
+      | count | status  | code |
+      | 50    | success | 0    |
+      | 51    | error   | 1    |
