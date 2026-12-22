@@ -205,12 +205,23 @@ Feature: Configure the Doctor
           constant: WP_DEBUG
           falsy: true
       """
+    And a numeric-unskipped.yml file:
+      """
+      _:
+        inherit: numeric-parent.yml
+      """
     And a numeric-child.yml file:
       """
       _:
         inherit: numeric-parent.yml
         skipped_checks:
           - 123
+      """
+
+    When I run `wp doctor list --format=count --config=numeric-unskipped.yml`
+    Then STDOUT should be:
+      """
+      1
       """
 
     When I run `wp doctor list --format=count --config=numeric-child.yml`
