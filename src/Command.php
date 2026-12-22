@@ -432,8 +432,8 @@ class Command {
 		);
 
 		// Template is normally loaded in global scope, so we need to replicate
-		foreach ( $GLOBALS as $key => $value ) {
-			global ${$key}; // phpcs:ignore PHPCompatibility.Variables.ForbiddenGlobalVariableVariable.NonBareVariableFound -- Syntax is updated to compatible with php 5 and 7.
+		foreach ( array_keys( $GLOBALS ) as $global_key ) {
+			global ${$global_key}; // phpcs:ignore PHPCompatibility.Variables.ForbiddenGlobalVariableVariable.NonBareVariableFound -- Syntax is updated to compatible with php 5 and 7.
 		}
 
 		// Load the theme template.
