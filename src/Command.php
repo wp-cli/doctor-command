@@ -435,7 +435,14 @@ class Command {
 
 		// Template is normally loaded in global scope, so we need to replicate
 		foreach ( array_keys( $GLOBALS ) as $global_key ) {
+			if ( 'global_key' === $global_key ) {
+				continue;
+			}
 			global ${$global_key}; // phpcs:ignore PHPCompatibility.Variables.ForbiddenGlobalVariableVariable.NonBareVariableFound -- Syntax is updated to compatible with php 5 and 7.
+		}
+		unset( $global_key );
+		if ( array_key_exists( 'global_key', $GLOBALS ) ) {
+			global $global_key;
 		}
 
 		// Load the theme template.
