@@ -49,6 +49,7 @@ Feature: Basic check usage
         "translations": []
       }
       """
+    And I run `wp eval 'delete_site_transient( "update_core" ); delete_site_transient( "update_plugins" ); delete_site_transient( "update_themes" );'`
 
     When I run `wp doctor list --format=count`
     Then save STDOUT as {CHECK_COUNT}
