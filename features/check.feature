@@ -1,12 +1,55 @@
 Feature: Basic check usage
 
-  # Message "Updating to WordPress' newest minor version is strongly recommended." of type "error" appears.
-  @broken @require-mysql
+  # SQLite database integration and SQLite object cache add wp_cache_flush() calls
+  # under wp-content/, which causes the default cache-flush check to warn.
+  @skip-sqlite @skip-object-cache
   Scenario: Use --spotlight to focus on warnings and errors
     Given a WP install
+    # Akismet requires a newer WordPress version, but we don't really need it here.
+    And I run `wp plugin uninstall akismet`
     And I run `wp plugin activate --all`
-    And I run `wp plugin update --all`
-    And I run `wp theme update --all`
+    And that HTTP requests to api.wordpress.org/core/version-check/ will respond with:
+      """
+      HTTP/1.1 200 OK
+      Content-Type: application/json
+
+      {
+        "offers": [],
+        "translations": []
+      }
+      """
+    And that HTTP requests to api.wordpress.org/plugins/update-check/ will respond with:
+      """
+      HTTP/1.1 200 OK
+      Content-Type: application/json
+
+      {
+        "plugins": [],
+        "translations": [],
+        "no_update": []
+      }
+      """
+    And that HTTP requests to api.wordpress.org/themes/update-check/ will respond with:
+      """
+      HTTP/1.1 200 OK
+      Content-Type: application/json
+
+      {
+        "themes": [],
+        "translations": [],
+        "no_update": []
+      }
+      """
+    And that HTTP requests to api.wordpress.org/translations/core/ will respond with:
+      """
+      HTTP/1.1 200 OK
+      Content-Type: application/json
+
+      {
+        "translations": []
+      }
+      """
+    And I run `wp eval 'delete_site_transient( "update_core" ); delete_site_transient( "update_plugins" ); delete_site_transient( "update_themes" );'`
 
     When I run `wp doctor list --format=count`
     Then save STDOUT as {CHECK_COUNT}
