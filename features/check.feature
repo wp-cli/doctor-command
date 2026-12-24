@@ -214,10 +214,13 @@ Feature: Basic check usage
     And a wp-content/mu-plugins/redirect.php file:
       """
       <?php
-      add_action( 'template_redirect', function(){
-        wp_redirect( 'http://google.com' );
-        exit;
-      });
+      add_action(
+          'template_redirect',
+          function () {
+              wp_redirect( 'http://google.com' );
+              exit;
+          }
+      );
       """
 
     When I try `wp doctor check autoload-options-size --fields=name,status`

@@ -4,7 +4,8 @@ Feature: Check for presence of .php files in the uploads folder
     Given a WP install
     And a wp-content/uploads/malicious.php file:
       """
-      <?php some_malicious_code(); ?>
+      <?php
+      echo 'malicious';
       """
 
     When I run `wp doctor check php-in-upload`

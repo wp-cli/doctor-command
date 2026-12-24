@@ -248,32 +248,31 @@ Feature: Configure the Doctor
        */
       class Akismet_Valid_API_Key extends WP_CLI\Doctor\Check {
 
-        public function run() {
-          // If the Akismet isn't activated, bail early.
-          if ( ! class_exists( 'Akismet' ) ) {
-            $this->set_status( 'error' );
-            $this->set_message( "Akismet doesn't appear to be activated." );
-            return;
+          public function run() {
+              // If the Akismet isn't activated, bail early.
+              if ( ! class_exists( 'Akismet' ) ) {
+                  $this->set_status( 'error' );
+                  $this->set_message( "Akismet doesn't appear to be activated." );
+                  return;
+              }
+              // Verify that the API exists.
+              $api_key = Akismet::get_api_key();
+              if ( empty( $api_key ) ) {
+                  $this->set_status( 'error' );
+                  $this->set_message( 'API key is missing.' );
+                  return;
+              }
+              // Verify that the API key is valid.
+              $verification = Akismet::verify_key( $api_key );
+              if ( 'failed' === $verification ) {
+                  $this->set_status( 'error' );
+                  $this->set_message( 'API key verification failed.' );
+                  return;
+              }
+              // Everything looks good, so report a success.
+              $this->set_status( 'success' );
+              $this->set_message( 'Akismet is activated with a verified API key.' );
           }
-          // Verify that the API exists.
-          $api_key = Akismet::get_api_key();
-          if ( empty( $api_key ) ) {
-            $this->set_status( 'error' );
-            $this->set_message( 'API key is missing.' );
-            return;
-          }
-          // Verify that the API key is valid.
-          $verification = Akismet::verify_key( $api_key );
-          if ( 'failed' === $verification ) {
-            $this->set_status( 'error' );
-            $this->set_message( 'API key verification failed.' );
-            return;
-          }
-          // Everything looks good, so report a success.
-          $this->set_status( 'success' );
-          $this->set_message( 'Akismet is activated with a verified API key.' );
-        }
-
       }
       """
     And I run `wp plugin activate akismet`

@@ -31,8 +31,11 @@ Feature: Check the size of autoloaded transients
       """
       <?php
       $existing_bytes = (int) WP_CLI::runcommand(
-        'option list --transients --autoload=on --format=total_bytes',
-        array( 'launch' => false, 'return' => true )
+          'option list --transients --autoload=on --format=total_bytes',
+          array(
+              'launch' => false,
+              'return' => true,
+          )
       );
 
       add_option( '_transient_doctor_exact_threshold', str_repeat( '9', ( 900 * 1024 ) - $existing_bytes ), '', true );
@@ -63,7 +66,7 @@ Feature: Check the size of autoloaded transients
       <?php
       $value = str_repeat( '9', 15000 );
       for ( $i = 0; $i < 75; $i++ ) {
-        add_option( '_transient_doctor_big_' . $i, $value, '', true );
+          add_option( '_transient_doctor_big_' . $i, $value, '', true );
       }
       """
     And I run `wp eval-file create-large-transients.php`
@@ -86,9 +89,9 @@ Feature: Check the size of autoloaded transients
       <?php
       $value = str_repeat( '9', 15000 );
       for ( $i = 0; $i < 75; $i++ ) {
-        update_option( 'doctor_big_option_' . $i, $value, true );
-        add_option( '_transient_doctor_expiring_big_' . $i, $value, '', false );
-        add_option( '_transient_timeout_doctor_expiring_big_' . $i, time() + HOUR_IN_SECONDS, '', false );
+          update_option( 'doctor_big_option_' . $i, $value, true );
+          add_option( '_transient_doctor_expiring_big_' . $i, $value, '', false );
+          add_option( '_transient_timeout_doctor_expiring_big_' . $i, time() + HOUR_IN_SECONDS, '', false );
       }
       """
     And I run `wp eval-file create-large-nonmatching-data.php`

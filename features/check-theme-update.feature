@@ -35,16 +35,34 @@ Feature: Check whether themes are up to date
     And a wp-content/mu-plugins/update-fixture.php file:
       """
       <?php
-      add_filter( 'pre_site_transient_update_themes', function () {
-          $response = array();
-          if ( <blocked> ) {
-              $response['blocked'] = array( 'slug' => 'blocked', 'new_version' => '2.0', 'requires_php' => '99.0', 'package' => '' );
+      add_filter(
+          'pre_site_transient_update_themes',
+          function () {
+              $response = array();
+              if ( wp_validate_boolean( '<blocked>' ) ) {
+                  $response['blocked'] = array(
+                      'slug' => 'blocked',
+                      'new_version' => '2.0',
+                      'requires_php' => '99.0',
+                      'package' => '',
+                  );
+              }
+              if ( wp_validate_boolean( '<ready>' ) ) {
+                  $response['ready'] = array(
+                      'slug' => 'ready',
+                      'new_version' => '2.0',
+                      'package' => '',
+                  );
+              }
+              return (object) array(
+                  'last_checked' => time(),
+                  'response' => $response,
+                  'no_update' => array(),
+                  'translations' => array(),
+                  'checked' => array(),
+              );
           }
-          if ( <ready> ) {
-              $response['ready'] = array( 'slug' => 'ready', 'new_version' => '2.0', 'package' => '' );
-          }
-          return (object) array( 'last_checked' => time(), 'response' => $response, 'no_update' => array(), 'translations' => array(), 'checked' => array() );
-      } );
+      );
       """
 
     When I run `wp doctor check theme-update`

@@ -22,7 +22,7 @@
         "wp-cli/wp-cli": "^3.0"
     },
     "require-dev": {
-        "wp-cli/wp-cli-tests": "^5"
+        "wp-cli/wp-cli-tests": "^5.3.0"
     },
     "config": {
         "process-timeout": 7200,
