@@ -29,8 +29,8 @@ Feature: Check the size of autoloaded options
       """
       <?php
       $value = str_pad( '9', 15000, '9' );
-      for( $i = 0; $i < 75; $i++ ) {
-        update_option( 'foobar' . $i, $value );
+      for ( $i = 0; $i < 75; $i++ ) {
+          update_option( 'foobar' . $i, $value );
       }
       """
     And I run `wp eval-file explode-options.php`

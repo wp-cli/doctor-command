@@ -19,7 +19,7 @@ Feature: Check total number of cron entries
     Given a wp-content/mu-plugins/plugin.php file:
       """
       <?php
-      for ( $i=0; $i < 55; $i++ ) {
+      for ( $i = 0; $i < 55; $i++ ) {
           // WP Cron doesn't permit registering two at the same time
           // so we need to distribute these crons against a spread of time
           wp_schedule_event( time() + ( $i * 3 ), 'hourly', 'too_many_crons_hook' );
@@ -40,14 +40,21 @@ Feature: Check total number of cron entries
     Given a wp-content/mu-plugins/cron-fixture.php file:
       """
       <?php
-      add_filter( 'pre_option_cron', function () {
-          $jobs = array();
-          for ( $i = 0; $i < <count>; $i++ ) {
-              $jobs[ 2000000000 + $i ]['doctor_example'][] = array( 'schedule' => false, 'args' => array( $i ) );
+      add_filter(
+          'pre_option_cron',
+          function () {
+              $jobs  = array();
+              $count = absint( '<count>' );
+              for ( $i = 0; $i < $count; $i++ ) {
+                  $jobs[ 2000000000 + $i ]['doctor_example'][] = array(
+                      'schedule' => false,
+                      'args' => array( $i ),
+                  );
+              }
+              $jobs['version'] = 2;
+              return $jobs;
           }
-          $jobs['version'] = 2;
-          return $jobs;
-      } );
+      );
       """
 
     When I try `wp doctor check cron-count --fields=name,status`

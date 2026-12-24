@@ -15,7 +15,7 @@ Feature: Check whether WordPress is up to date
       <?php
       global $wp_version;
 
-      $obj = new stdClass;
+      $obj = new stdClass();
       $obj->updates = [];
       $obj->last_checked = strtotime( '1 January 2099' );
       $obj->version_checked = $wp_version;

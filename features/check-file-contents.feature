@@ -21,7 +21,7 @@ Feature: Check files in a WordPress install
       <?php
       // Plugin Name: Example Plugin
 
-      eval( base64_decode( $_POST ) );
+      eval( base64_decode( 'ZWNobyAxOw==', true ) ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- Intentional: fixture for the file-eval check.
       """
 
     When I try `wp doctor check file-eval`
@@ -96,9 +96,9 @@ Feature: Check files in a WordPress install
     Given a prepend-siteurl.php file:
       """
       <?php
-      $contents = file_get_contents( dirname( __FILE__ ) . '/wp-config.php' );
+      $contents = file_get_contents( __DIR__ . '/wp-config.php' );
       $contents = str_replace( '<?php', '<?php' . PHP_EOL . "@define( 'WP_SITEURL', \$_SERVER['SERVER_NAME'] );", $contents );
-      file_put_contents( dirname( __FILE__ ) . '/wp-config.php', $contents );
+      file_put_contents( __DIR__ . '/wp-config.php', $contents );
       """
 
     When I run `wp eval-file prepend-siteurl.php --skip-wordpress`
